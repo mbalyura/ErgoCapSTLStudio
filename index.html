@@ -218,10 +218,27 @@
         </label>
       </div>
 
-      <!-- 2. Height & Bi-Directional Tilt -->
       <div class="section">
         <div class="section-title">
-          <span>2. Height & Bi-Directional Tilt</span>
+          <span>2. Keycap Body Size</span>
+          <button class="btn-small" id="btnResetSize">Reset</button>
+        </div>
+        <div class="control-row-2">
+          <div>
+            <label class="control-label" for="bodyWidth">Width X (mm)</label>
+            <input type="number" id="bodyWidth" step="0.01" />
+          </div>
+          <div>
+            <label class="control-label" for="bodyDepth">Depth Y (mm)</label>
+            <input type="number" id="bodyDepth" step="0.01" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Height & Bi-Directional Tilt -->
+      <div class="section">
+        <div class="section-title">
+          <span>3. Height & Bi-Directional Tilt</span>
           <button class="btn-small" id="btnResetTiltHeight" data-tip="Reset height, pitch, and roll to native STL values.">Reset</button>
         </div>
         <div class="control-row-2">
@@ -266,10 +283,10 @@
         </div>
       </div>
 
-      <!-- 3. Home Key Relief -->
+      <!-- 4. Home Key Relief -->
       <div class="section">
         <div class="section-title">
-          <span>3. Home Key Relief (Protruding & Reverse)</span>
+          <span>4. Home Key Relief (Protruding & Reverse)</span>
           <button class="btn-small" id="btnResetHoming" data-tip="Remove homing tactile relief.">Clear</button>
         </div>
         <div class="control-row-2">
@@ -322,10 +339,10 @@
         </div>
       </div>
 
-      <!-- 4. Arbitrary Letter / Legend -->
+      <!-- 5. Arbitrary Letter / Legend -->
       <div class="section">
         <div class="section-title">
-          <span>4. Arbitrary Letter / Legend</span>
+          <span>5. Arbitrary Letter / Legend</span>
           <button class="btn-small" id="btnClearLegend" data-tip="Clear text legend.">Clear</button>
         </div>
         <div class="control-row-2">
@@ -406,10 +423,10 @@
         </div>
       </div>
 
-      <!-- 5. Ambient Switch Spacer-Free Mod -->
+      <!-- 6. Ambient Switch Spacer-Free Mod -->
       <div class="section">
         <div class="section-title">
-          <span>5. Ambient Switch Mod (Skirt vs. Stem)</span>
+          <span>6. Ambient Switch Mod (Skirt vs. Stem)</span>
           <button class="btn-small" id="btnResetSkirt" data-tip="Reset Skirt Trim and Prong Trim to 0.00 mm.">Reset</button>
         </div>
         <div class="control-group">
@@ -428,9 +445,9 @@
         </div>
       </div>
 
-      <!-- 6. Socket & Tolerances -->
+      <!-- 7. Socket & Tolerances -->
       <div class="section">
-        <div class="section-title"><span>6. Socket & 3D Print Tolerances</span></div>
+        <div class="section-title"><span>7. Socket & 3D Print Tolerances</span></div>
         <div class="control-group">
           <div class="control-label">
             <span class="label-left">Socket Mode <span class="tip-icon" data-tip="Keep the original STL stem or replace it with Choc v1 (0°/90°) or Cherry MX.">?</span></span>
@@ -442,20 +459,13 @@
             <option value="mx">Replace with Cherry MX Cruciform Socket</option>
           </select>
         </div>
-        <div class="control-row-2">
+        <div>
           <div>
             <div class="control-label">
               <span class="label-left">Stem Tolerance <span class="tip-icon" data-tip="Positive (+) loosens fit (thinner Choc legs / wider MX slot); negative (−) tightens fit.">?</span></span>
               <span class="control-value" id="val-stemTolerance">0.00 mm</span>
             </div>
             <input type="range" id="stemTolerance" min="-0.12" max="0.15" step="0.01" value="0.00" />
-          </div>
-          <div>
-            <div class="control-label">
-              <span class="label-left">Outer XY Offset <span class="tip-icon" data-tip="Adjusts outer keycap width and depth in mm without scaling the stem socket.">?</span></span>
-              <span class="control-value" id="val-xyScaleOffset">0.00 mm</span>
-            </div>
-            <input type="range" id="xyScaleOffset" min="-0.30" max="0.30" step="0.02" value="0.00" />
           </div>
         </div>
       </div>
@@ -1033,6 +1043,7 @@
           shellSelectGroup.style.display = 'none';
         }
         analyzedBaseCap = analyzeExactKeycapMesh(extractedShells[0] || parsed);
+        resetBodySize();
         syncHeightInputsFromBaseCap();
         rebuildReliefPreparedCap();
         rebuildModifiedMesh();
@@ -1259,7 +1270,6 @@
       const prongTrim = parseFloat(document.getElementById('prongTrim').value);
       const socketMode = document.getElementById('socketMode').value;
       const stemTol = parseFloat(document.getElementById('stemTolerance').value);
-      const xyOff = parseFloat(document.getElementById('xyScaleOffset').value);
 
       document.getElementById('val-heightOffset').textContent = `${heightOffset >= 0 ? '+' : ''}${heightOffset.toFixed(2)} mm`;
       document.getElementById('val-pitchAngle').textContent = `${pitchDeg >= 0 ? '+' : ''}${pitchDeg.toFixed(1)}°`;
@@ -1268,10 +1278,9 @@
       document.getElementById('val-skirtTrim').textContent = `${skirtTrim >= 0 ? '+' : ''}${skirtTrim.toFixed(2)} mm`;
       document.getElementById('val-prongTrim').textContent = `${prongTrim >= 0 ? '+' : ''}${prongTrim.toFixed(2)} mm`;
       document.getElementById('val-stemTolerance').textContent = `${stemTol >= 0 ? '+' : ''}${stemTol.toFixed(2)} mm`;
-      document.getElementById('val-xyScaleOffset').textContent = `${xyOff >= 0 ? '+' : ''}${xyOff.toFixed(2)} mm`;
 
       const tanP = Math.tan(THREE.MathUtils.degToRad(pitchDeg)), tanR = Math.tan(THREE.MathUtils.degToRad(rollDeg));
-      const scX = (width + xyOff) / width, scY = (depth + xyOff) / depth;
+      const scX = bodyWidthMM / width, scY = bodyDepthMM / depth;
 
       // Tilt drop at the outer rim caused ONLY by Pitch & Roll (strictly 0 when Pitch=0 and Roll=0!)
       const tiltEdgeDrop = (depth * scY * 0.44) * Math.abs(tanP) + (width * scX * 0.44) * Math.abs(tanR);
@@ -1316,7 +1325,8 @@
       }
 
       function xformVert(x, y, z, dzR) {
-        const normR = Math.max(Math.abs(x) / 4.25, Math.abs(y) / 2.45);
+        // Protect the centered socket in either Choc orientation and the MX barrel.
+        const normR = Math.max(Math.abs(x), Math.abs(y)) / 4.25;
         const wWeight = THREE.MathUtils.smoothstep(normR, 0.92, 1.28);
         if (wWeight < 0.999 && z <= zSeat + 0.12) {
           let xo = x, yo = y;
@@ -1335,7 +1345,7 @@
             zs += prongTrim * THREE.MathUtils.clamp((zSeat - 0.15 - z) / Math.max(0.5, zSeat - 0.15 - zMinStem), 0, 1);
           }
           const cw = THREE.MathUtils.smoothstep(z, zSeat - 0.25, zSeat + 0.08);
-          const zc = z + heightOffset + (y * scY) * tanP + (x * scX) * tanR + zTiltComp;
+          const zc = z + heightOffset + y * tanP + x * tanR + zTiltComp;
           zs = zs * (1.0 - cw) + zc * cw;
           if (wWeight <= 0.001) return [xo, yo, zs];
           const [xw, yw, zw] = xformWallDish(x, y, z, dzR);
@@ -1360,7 +1370,7 @@
       }
 
       if (socketMode !== 'original') {
-        const zCeilFn = (x, y) => (zSeat + 0.25) + heightOffset + (y * scY) * tanP + (x * scX) * tanR + zTiltComp;
+        const zCeilFn = (x, y) => (zSeat + 0.25) + heightOffset + y * tanP + x * tanR + zTiltComp;
         if (socketMode === 'choc_v1' || socketMode === 'choc_v1_rot90') {
           const pw = Math.max(0.75, 1.20 - stemTol), pd = Math.max(2.10, 2.95 - stemTol), zb = (zSeat - 3.00) + prongTrim;
           if (socketMode === 'choc_v1') {
@@ -1396,10 +1406,10 @@
       document.getElementById('stat-installedH').textContent = `${effCenterZ.toFixed(2)} mm (${(effCenterZ - zSeat).toFixed(2)} mm above seat)`;
       document.getElementById('stat-skirtZ').textContent = `Z = ${skirtTrim >= 0 ? '+' : ''}${skirtTrim.toFixed(2)} mm`;
       document.getElementById('stat-stemProtrude').textContent = `${(skirtTrim - stemBotZ).toFixed(2)} mm below skirt`;
-      document.getElementById('stat-footprint').textContent = `${(width + xyOff).toFixed(1)} × ${(depth + xyOff).toFixed(1)} mm`;
+      document.getElementById('stat-footprint').textContent = `${(width * scX).toFixed(2)} × ${(depth * scY).toFixed(2)} mm`;
       document.getElementById('stat-tris').textContent = (outPos.length / 9).toLocaleString();
 
-      updateDatumPlanes(skirtTrim, stemBotZ, width + 6, depth + 6);
+      updateDatumPlanes(skirtTrim, stemBotZ, width * scX + 6, depth * scY + 6);
     }
 
     let showDatumPlanes = true, showOriginalGhost = false;
@@ -1439,6 +1449,7 @@
       const idx = parseInt(shellIndexSelect.value, 10);
       if (extractedShells[idx]) {
         analyzedBaseCap = analyzeExactKeycapMesh(extractedShells[idx]);
+        resetBodySize();
         syncHeightInputsFromBaseCap(); rebuildReliefPreparedCap(); rebuildModifiedMesh();
       }
     });
@@ -1449,6 +1460,37 @@
       r.onload = (ev) => { processLoadedStlBuffer(ev.target.result, f.name); setProgress(`Ready (Local): ${f.name}`, 100); };
       r.readAsArrayBuffer(f);
     });
+    const bodyWidth = document.getElementById('bodyWidth');
+    const bodyDepth = document.getElementById('bodyDepth');
+    let bodyWidthMM, bodyDepthMM;
+    function resetBodySize() {
+      bodyWidthMM = analyzedBaseCap.width;
+      bodyDepthMM = analyzedBaseCap.depth;
+      for (const [field, size] of [[bodyWidth, analyzedBaseCap.width], [bodyDepth, analyzedBaseCap.depth]]) {
+        // Leave room around the fixed socket and its transition into the walls.
+        field.min = Math.min(11, size).toFixed(2);
+        field.value = size.toFixed(2);
+      }
+    }
+    for (const field of [bodyWidth, bodyDepth]) {
+      field.required = true;
+      field.addEventListener('input', () => {
+        if (!field.validity.valid) return;
+        if (field === bodyWidth) bodyWidthMM = field.valueAsNumber;
+        else bodyDepthMM = field.valueAsNumber;
+        rebuildModifiedMesh();
+      });
+      field.addEventListener('blur', () => {
+        if (!field.validity.valid) {
+          field.value = (field === bodyWidth ? bodyWidthMM : bodyDepthMM).toFixed(2);
+        }
+      });
+    }
+    document.getElementById('btnResetSize').addEventListener('click', () => {
+      resetBodySize();
+      rebuildModifiedMesh();
+    });
+
     document.getElementById('targetHeightMM').addEventListener('input', (e) => {
       if (!analyzedBaseCap) return;
       const v = parseFloat(e.target.value);
@@ -1458,7 +1500,7 @@
       }
     });
 
-    ['heightOffset', 'pitchAngle', 'rollAngle', 'zCompMode', 'skirtTrim', 'prongTrim', 'socketMode', 'stemTolerance', 'xyScaleOffset'].forEach(id => {
+    ['heightOffset', 'pitchAngle', 'rollAngle', 'zCompMode', 'skirtTrim', 'prongTrim', 'socketMode', 'stemTolerance'].forEach(id => {
       document.getElementById(id).addEventListener('input', rebuildModifiedMesh);
     });
     ['homingStyle', 'homingDirection', 'homingDepth', 'homingScale', 'homingOffsetY',
@@ -1523,6 +1565,7 @@
 
     // Boot starter mesh immediately on Frame 1, then fetch exact GitHub STL in background
     analyzedBaseCap = analyzeExactKeycapMesh(createFallbackStarterGeometry());
+    resetBodySize();
     syncHeightInputsFromBaseCap();
     rebuildReliefPreparedCap();
     rebuildModifiedMesh();
