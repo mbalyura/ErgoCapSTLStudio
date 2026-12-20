@@ -479,6 +479,7 @@
   <main id="viewport-container">
     <div id="viewport-overlay">
       <div class="view-pills">
+        <button class="pill-btn active" id="btnShowGrid" aria-pressed="true" data-tip="Show or hide the XY coordinate grid.">Grid</button>
         <button class="pill-btn active" id="btnShowDatumPlanes" data-tip="Toggle Cyan (Skirt Bottom) and Green (Protruding Stem Tip) reference planes.">Datum Planes</button>
         <button class="pill-btn" id="btnShowOriginalGhost" data-tip="Overlay amber wireframe of unmodified STL.">Original STL Ghost</button>
         <button class="pill-btn" id="btnCrossSection" data-tip="Cut keycap at X = 0 to inspect internal ceiling & stem seat.">Cross-Section (X=0)</button>
@@ -1526,6 +1527,11 @@
     document.getElementById('btnClearLegend').addEventListener('click', () => {
       document.getElementById('legendText').value = ''; document.getElementById('legendOffsetX').value = 0; document.getElementById('legendOffsetY').value = 0;
       rebuildReliefPreparedCap(); rebuildModifiedMesh();
+    });
+    document.getElementById("btnShowGrid").addEventListener("click", (e) => {
+      refGrid.visible = !refGrid.visible;
+      e.currentTarget.classList.toggle("active", refGrid.visible);
+      e.currentTarget.setAttribute("aria-pressed", String(refGrid.visible));
     });
     document.getElementById('btnShowDatumPlanes').addEventListener('click', (e) => {
       showDatumPlanes = !showDatumPlanes; e.currentTarget.classList.toggle('active', showDatumPlanes); rebuildModifiedMesh();
