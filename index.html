@@ -482,7 +482,8 @@
         <button class="pill-btn active" id="btnShowGrid" aria-pressed="true" data-tip="Show or hide the XY coordinate grid.">Grid</button>
         <button class="pill-btn active" id="btnShowDatumPlanes" data-tip="Toggle Cyan (Skirt Bottom) and Green (Protruding Stem Tip) reference planes.">Datum Planes</button>
         <button class="pill-btn" id="btnShowOriginalGhost" data-tip="Overlay amber wireframe of unmodified STL.">Original STL Ghost</button>
-        <button class="pill-btn" id="btnCrossSection" data-tip="Cut keycap at X = 0 to inspect internal ceiling & stem seat.">Cross-Section (X=0)</button>
+        <button class="pill-btn" id="btnCrossSection" aria-pressed="false" data-tip="Cut keycap at X = 0 to inspect internal ceiling & stem seat.">Cross-Section X</button>
+        <button class="pill-btn" id="btnCrossSectionY" aria-pressed="false" data-tip="Cut keycap at Y = 0 to inspect the stem and walls.">Cross-Section Y</button>
         <button class="pill-btn" id="btnWireframe" data-tip="Toggle triangle wireframe view.">Wireframe</button>
       </div>
       <div class="stats-box">
@@ -578,7 +579,10 @@
     refGrid.position.z = -1.85;
     scene.add(refGrid);
 
-    const clipPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);
+    const sectionPlanes = [
+      new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0),
+      new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)
+    ];
     const keycapMaterial = new THREE.MeshPhysicalMaterial({
       color: 0x6366f1, roughness: 0.28, metalness: 0.08, clearcoat: 0.22,
       side: THREE.DoubleSide, clippingPlanes: []
@@ -1539,10 +1543,15 @@
       showOriginalGhost = !showOriginalGhost; e.currentTarget.classList.toggle('active', showOriginalGhost); rebuildModifiedMesh();
     });
 
-    let crossSec = false, wire = false;
-    document.getElementById('btnCrossSection').addEventListener('click', (e) => {
-      crossSec = !crossSec; e.currentTarget.classList.toggle('active', crossSec);
-      keycapMaterial.clippingPlanes = crossSec ? [clipPlane] : []; keycapMaterial.needsUpdate = true;
+    let wire = false;
+    const sectionButtons = ['btnCrossSection', 'btnCrossSectionY'].map(id => document.getElementById(id));
+    sectionButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        const enabled = button.classList.toggle('active');
+        button.setAttribute('aria-pressed', String(enabled));
+        keycapMaterial.clippingPlanes = sectionPlanes.filter((_, i) => sectionButtons[i].classList.contains('active'));
+        keycapMaterial.needsUpdate = true;
+      });
     });
     document.getElementById('btnWireframe').addEventListener('click', (e) => {
       wire = !wire; e.currentTarget.classList.toggle('active', wire); keycapMaterial.wireframe = wire;
