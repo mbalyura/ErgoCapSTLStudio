@@ -173,6 +173,7 @@
         <div class="section-title">
           <span>1. Sculpted Profile Source</span>
           <button class="btn-small" id="btnReloadStl" data-tip="Re-download the selected STL file from GitHub.">Reload</button>
+          <button class="btn-small" id="btnResetSource" data-tip="Load the default repository and STL.">Reset</button>
         </div>
         <div class="control-group">
           <div class="control-label">
@@ -287,7 +288,7 @@
       <div class="section">
         <div class="section-title">
           <span>4. Home Key Relief (Protruding & Reverse)</span>
-          <button class="btn-small" id="btnResetHoming" data-tip="Remove homing tactile relief.">Clear</button>
+          <button class="btn-small" id="btnResetHoming" data-tip="Reset all homing settings.">Reset</button>
         </div>
         <div class="control-row-2">
           <div>
@@ -343,7 +344,7 @@
       <div class="section">
         <div class="section-title">
           <span>5. Arbitrary Letter / Legend</span>
-          <button class="btn-small" id="btnClearLegend" data-tip="Clear text legend.">Clear</button>
+          <button class="btn-small" id="btnResetLegend" data-tip="Reset all legend settings.">Reset</button>
         </div>
         <div class="control-row-2">
           <div>
@@ -447,7 +448,10 @@
 
       <!-- 7. Socket & Tolerances -->
       <div class="section">
-        <div class="section-title"><span>7. Socket & 3D Print Tolerances</span></div>
+        <div class="section-title">
+          <span>7. Socket & 3D Print Tolerances</span>
+          <button class="btn-small" id="btnResetSocket">Reset</button>
+        </div>
         <div class="control-group">
           <div class="control-label">
             <span class="label-left">Socket Mode <span class="tip-icon" data-tip="Keep the original STL stem or replace it with Choc v1 (0°/90°) or Cherry MX.">?</span></span>
@@ -1515,22 +1519,23 @@
       c.addEventListener('click', () => { document.getElementById('legendText').value = c.dataset.char; rebuildReliefPreparedCap(); rebuildModifiedMesh(); });
     });
 
-    document.getElementById('btnResetTiltHeight').addEventListener('click', () => {
-      document.getElementById('heightOffset').value = 0; document.getElementById('pitchAngle').value = 0; document.getElementById('rollAngle').value = 0;
-      syncHeightInputsFromBaseCap(); rebuildModifiedMesh();
+    document.getElementById('btnResetSource').addEventListener('click', () => {
+      customRepoInput.value = '';
+      document.getElementById('localStlInput').value = '';
+      repoSelect.selectedIndex = 0;
+      repoSelect.dispatchEvent(new Event('change'));
     });
-    document.getElementById('btnResetSkirt').addEventListener('click', () => {
-      document.getElementById('skirtTrim').value = 0; document.getElementById('prongTrim').value = 0;
-      rebuildModifiedMesh();
-    });
-    document.getElementById('btnResetHoming').addEventListener('click', () => {
-      document.getElementById('homingStyle').value = 'none'; document.getElementById('homingOffsetY').value = 0;
-      rebuildReliefPreparedCap(); rebuildModifiedMesh();
-    });
-    document.getElementById('btnClearLegend').addEventListener('click', () => {
-      document.getElementById('legendText').value = ''; document.getElementById('legendOffsetX').value = 0; document.getElementById('legendOffsetY').value = 0;
-      rebuildReliefPreparedCap(); rebuildModifiedMesh();
-    });
+    for (const id of ['btnResetTiltHeight', 'btnResetSkirt', 'btnResetHoming', 'btnResetLegend', 'btnResetSocket']) {
+      const button = document.getElementById(id);
+      button.addEventListener('click', () => {
+        const section = button.closest('.section');
+        section.querySelectorAll('input').forEach(input => { input.value = input.defaultValue; });
+        section.querySelectorAll('select').forEach(select => { select.selectedIndex = 0; });
+        if (id === 'btnResetTiltHeight') syncHeightInputsFromBaseCap();
+        if (id === 'btnResetHoming' || id === 'btnResetLegend') rebuildReliefPreparedCap();
+        rebuildModifiedMesh();
+      });
+    }
     document.getElementById("btnShowGrid").addEventListener("click", (e) => {
       refGrid.visible = !refGrid.visible;
       e.currentTarget.classList.toggle("active", refGrid.visible);
