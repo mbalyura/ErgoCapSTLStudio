@@ -484,7 +484,6 @@
         <button class="pill-btn" id="btnShowOriginalGhost" data-tip="Overlay amber wireframe of unmodified STL.">Original STL Ghost</button>
         <button class="pill-btn" id="btnCrossSection" data-tip="Cut keycap at X = 0 to inspect internal ceiling & stem seat.">Cross-Section (X=0)</button>
         <button class="pill-btn" id="btnWireframe" data-tip="Toggle triangle wireframe view.">Wireframe</button>
-        <button class="pill-btn" id="btnBottomView" data-tip="Inspect underside & protruding socket stem.">Underside View</button>
       </div>
       <div class="stats-box">
         <div><span class="datum-tag" style="background:#818cf8"></span>Center Dish Z / Installed: <strong id="stat-installedH">—</strong></div>
@@ -1540,17 +1539,13 @@
       showOriginalGhost = !showOriginalGhost; e.currentTarget.classList.toggle('active', showOriginalGhost); rebuildModifiedMesh();
     });
 
-    let crossSec = false, wire = false, botView = false;
+    let crossSec = false, wire = false;
     document.getElementById('btnCrossSection').addEventListener('click', (e) => {
       crossSec = !crossSec; e.currentTarget.classList.toggle('active', crossSec);
       keycapMaterial.clippingPlanes = crossSec ? [clipPlane] : []; keycapMaterial.needsUpdate = true;
     });
     document.getElementById('btnWireframe').addEventListener('click', (e) => {
       wire = !wire; e.currentTarget.classList.toggle('active', wire); keycapMaterial.wireframe = wire;
-    });
-    document.getElementById('btnBottomView').addEventListener('click', (e) => {
-      botView = !botView; e.currentTarget.classList.toggle('active', botView);
-      camera.position.set(botView ? 16 : 21, botView ? -18 : -24, botView ? -14 : 15); controls.update();
     });
 
     const exporter = new STLExporter();
