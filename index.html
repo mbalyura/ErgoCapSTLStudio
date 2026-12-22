@@ -55,6 +55,16 @@
       color: var(--muted); margin-bottom: 7px; font-weight: 700;
       display: flex; justify-content: space-between; align-items: center;
     }
+    .section-title { gap: 6px; }
+    .section-toggle {
+      flex: 1; background: none; border: 0; padding: 4px 0; cursor: pointer;
+      font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; text-align: left;
+    }
+    .section-toggle:hover { color: white; }
+    .section-toggle::before { content: "▾ "; }
+    .section-toggle[aria-expanded="false"]::before { content: "▸ "; }
+    .section.collapsed > :not(.section-title) { display: none !important; }
+    .section.collapsed .section-title { margin-bottom: 0; }
     .control-group { margin-bottom: 7px; }
     .control-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 7px; }
     .control-label { display: flex; justify-content: space-between; align-items: center; font-size: 0.77rem; margin-bottom: 3px; }
@@ -171,7 +181,7 @@
       <!-- 1. STL Source -->
       <div class="section">
         <div class="section-title">
-          <span>1. Sculpted Profile Source</span>
+          <button class="section-toggle" aria-expanded="true">1. Sculpted Profile Source</button>
           <button class="btn-small" id="btnReloadStl" data-tip="Re-download the selected STL file from GitHub.">Reload</button>
           <button class="btn-small" id="btnResetSource" data-tip="Load the default repository and STL.">Reset</button>
         </div>
@@ -221,7 +231,7 @@
 
       <div class="section">
         <div class="section-title">
-          <span>2. Keycap Body Size</span>
+          <button class="section-toggle" aria-expanded="true">2. Keycap Body Size</button>
           <button class="btn-small" id="btnResetSize">Reset</button>
         </div>
         <div class="control-row-2">
@@ -239,7 +249,7 @@
       <!-- 3. Height & Bi-Directional Tilt -->
       <div class="section">
         <div class="section-title">
-          <span>3. Height & Bi-Directional Tilt</span>
+          <button class="section-toggle" aria-expanded="true">3. Height & Bi-Directional Tilt</button>
           <button class="btn-small" id="btnResetTiltHeight" data-tip="Reset height, pitch, and roll to native STL values.">Reset</button>
         </div>
         <div class="control-row-2">
@@ -287,7 +297,7 @@
       <!-- 4. Home Key Relief -->
       <div class="section">
         <div class="section-title">
-          <span>4. Home Key Relief (Protruding & Reverse)</span>
+          <button class="section-toggle" aria-expanded="true">4. Home Key Relief (Protruding & Reverse)</button>
           <button class="btn-small" id="btnResetHoming" data-tip="Reset all homing settings.">Reset</button>
         </div>
         <div class="control-row-2">
@@ -343,7 +353,7 @@
       <!-- 5. Arbitrary Letter / Legend -->
       <div class="section">
         <div class="section-title">
-          <span>5. Arbitrary Letter / Legend</span>
+          <button class="section-toggle" aria-expanded="true">5. Arbitrary Letter / Legend</button>
           <button class="btn-small" id="btnResetLegend" data-tip="Reset all legend settings.">Reset</button>
         </div>
         <div class="control-row-2">
@@ -427,7 +437,7 @@
       <!-- 6. Ambient Switch Spacer-Free Mod -->
       <div class="section">
         <div class="section-title">
-          <span>6. Skirt vs. Stem (Choc Ambient Mod)</span>
+          <button class="section-toggle" aria-expanded="true">6. Skirt vs. Stem (Choc Ambient Mod)</button>
           <button class="btn-small" id="btnResetSkirt" data-tip="Reset Skirt Trim and Prong Trim to 0.00 mm.">Reset</button>
         </div>
         <div class="control-group">
@@ -449,7 +459,7 @@
       <!-- 7. Socket & Tolerances -->
       <div class="section">
         <div class="section-title">
-          <span>7. Socket & 3D Print Tolerances</span>
+          <button class="section-toggle" aria-expanded="true">7. Socket & 3D Print Tolerances</button>
           <button class="btn-small" id="btnResetSocket">Reset</button>
         </div>
         <div class="control-group">
@@ -1519,6 +1529,12 @@
       c.addEventListener('click', () => { document.getElementById('legendText').value = c.dataset.char; rebuildReliefPreparedCap(); rebuildModifiedMesh(); });
     });
 
+    document.querySelectorAll('.section-toggle').forEach(toggle => {
+      toggle.addEventListener('click', () => {
+        const collapsed = toggle.closest('.section').classList.toggle('collapsed');
+        toggle.setAttribute('aria-expanded', String(!collapsed));
+      });
+    });
     document.getElementById('btnResetSource').addEventListener('click', () => {
       customRepoInput.value = '';
       document.getElementById('localStlInput').value = '';
